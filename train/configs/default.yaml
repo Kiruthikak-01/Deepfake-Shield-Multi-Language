@@ -1,0 +1,47 @@
+# Default training configuration for anti-spoofing model
+# Copy and modify this file for different experiments
+
+seed: 42
+
+data:
+  train_dir: "data/splits/train"
+  dev_dir: "data/splits/dev"
+  eval_dir: "data/splits/eval"
+  sample_rate: 16000
+  duration: 4.0
+  num_workers: 4
+
+feature:
+  feature_type: "lfcc"          # Options: "lfcc", "mfcc", "wav2vec2", "xls_r"
+  n_lfcc: 13
+  n_mels: 128
+  n_fft: 512
+  hop_length: 160
+
+model:
+  model_type: "mlp_baseline"     # Options: "mlp_baseline", "finetune_xls_r"
+  hidden_sizes: [256, 128]
+  dropout_rate: 0.5
+  pretrained_model: null          # For fine-tuning: "facebook/wav2vec2-xls-r-300m"
+  freeze_backbone: true
+
+training:
+  epochs: 100
+  batch_size: 32
+  learning_rate: 0.001
+  weight_decay: 1e-4
+  optimizer: "adam"               # Options: "adam", "sgd"
+  scheduler: "cosine"             # Options: "cosine", "linear", "step"
+  num_warmup_steps: 1000
+
+loss:
+  loss_type: "cross_entropy"      # Options: "cross_entropy", "oc_softmax", "focal"
+  class_weight_balance: true
+  focal_gamma: 2.0
+
+logging:
+  tensorboard_dir: "logs/tensorboard"
+  csv_log: "logs/training.csv"
+  checkpoint_dir: "models/checkpoints"
+  save_interval: 5                # Save checkpoint every N epochs
+  log_interval: 10                # Log metrics every N batches

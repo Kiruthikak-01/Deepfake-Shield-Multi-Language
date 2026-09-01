@@ -1,0 +1,85 @@
+[build-system]
+requires = ["setuptools>=45", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "voice-deepfake-shield"
+version = "0.1.0"
+description = "AI Voice Deepfake Shield - Multilingual Detection of AI-Generated Speech"
+readme = "README.md"
+requires-python = ">=3.8"
+license = {text = "MIT"}
+authors = [{name = "Your Name"}]
+keywords = ["anti-spoofing", "voice", "deepfake", "detection", "speech", "TTS"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+dependencies = [
+    "torch>=2.1.0",
+    "torchaudio>=2.1.0",
+    "librosa>=0.10.0",
+    "transformers>=4.35.0",
+    "fastapi>=0.104.0",
+    "uvicorn>=0.24.0",
+    "scikit-learn>=1.3.0",
+    "pyyaml>=6.0",
+    "numpy>=1.24.0",
+    "scipy>=1.11.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.4", "black>=23.12", "flake8>=6.1"]
+frontend = ["streamlit>=1.28.0"]
+all = [
+    "pytest>=7.4",
+    "black>=23.12",
+    "flake8>=6.1",
+    "streamlit>=1.28.0",
+]
+
+[project.urls]
+Homepage = "https://github.com"
+Documentation = "https://github.com"
+Repository = "https://github.com"
+"Bug Tracker" = "https://github.com/issues"
+
+[tool.setuptools]
+packages = ["voice_deepfake_shield"]
+
+[tool.black]
+line-length = 88
+target-version = ['py38', 'py39', 'py310', 'py311']
+include = '\.pyi?$'
+extend-exclude = '''
+/(
+  # directories
+  \.eggs
+  | \.git
+  | \.hg
+  | \.mypy_cache
+  | \.tox
+  | \.venv
+  | build
+  | dist
+)/
+'''
+
+[tool.isort]
+profile = "black"
+line_length = 88
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = "test_*.py"
+python_classes = "Test*"
+python_functions = "test_*"
+addopts = "-v --tb=short"
