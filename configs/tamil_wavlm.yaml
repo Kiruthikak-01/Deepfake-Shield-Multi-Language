@@ -1,0 +1,48 @@
+# Tamil Speech Deepfake Detector Configuration (WavLM Backbone)
+data:
+  raw_dir: "data/raw_tamil"
+  processed_dir: "data/processed_tamil"
+  train_manifest: "data/manifests/tamil_train.csv"
+  dev_manifest: "data/manifests/tamil_dev.csv"
+  eval_manifest: "data/manifests/tamil_eval.csv"
+  target_sample_rate: 16000
+  target_duration_seconds: 4.0
+  normalize_audio: true
+  apply_vad: true
+
+feature:
+  feature_type: "wavlm"
+  pretrained_model: "microsoft/wavlm-base"
+  n_lfcc: 60
+  n_mfcc: 40
+  normalize: true
+
+model:
+  model_type: "attention"
+  hidden_sizes: [512, 256, 128]
+  dropout_rate: 0.2
+  pooling_type: "attention"
+
+training:
+  batch_size: 16
+  epochs: 25
+  learning_rate: 0.00005
+  weight_decay: 0.0001
+  optimizer: "adamw"
+  scheduler: "cosine"
+  scheduler_step_size: 5
+  scheduler_gamma: 0.5
+  early_stopping_patience: 7
+
+loss:
+  loss_type: "focal"
+  label_smoothing: 0.05
+  focal_gamma: 2.0
+  oc_margin: 0.9
+
+logging:
+  checkpoint_dir: "checkpoints/tamil_wavlm"
+  tensorboard_dir: "logs/tensorboard_tamil"
+  csv_log: "logs/tamil_train_metrics.csv"
+  log_interval: 5
+  save_interval: 1

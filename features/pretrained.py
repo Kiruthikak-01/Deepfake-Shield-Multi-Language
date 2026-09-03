@@ -201,6 +201,67 @@ class XLSRExtractor:
         return self.extract(audio)
 
 
+class WavLMExtractor:
+    """Extract features using pretrained WavLM model."""
+
+    def __init__(
+        self,
+        model_name: str = "microsoft/wavlm-base",
+        device: Optional[str] = None,
+        layer: int = -1,
+    ):
+        """
+        Initialize WavLM feature extractor.
+
+        WavLM specializes in speech recognition, speaker verification, and anti-spoofing representations.
+
+        Args:
+            model_name: Hugging Face model identifier
+            device: Device to load model on
+            layer: Which layer to extract features from
+        """
+        self.model_name = model_name
+        self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
+        self.layer = layer
+        self.model = None
+        self.processor = None
+
+    def load_model(self) -> None:
+        """Load WavLM model from Hugging Face."""
+        self.model = AutoModel.from_pretrained(self.model_name)
+        self.processor = AutoProcessor.from_pretrained(self.model_name)
+        self.model = self.model.to(self.device)
+        self.model.eval()
+
+    def extract(self, audio: torch.Tensor) -> torch.Tensor:
+        """Extract WavLM features from audio tensor."""
+        if self.model is None:
+            self.load_model()
+
+        if audio.dim() == 2:
+            audio = audio.squeeze(0)
+
+        audio = audio.to(self.device)
+
+        with torch.no_grad():
+            inputs = self.processor(audio, sampling_rate=16000, return_tensors="pt")
+            inputs = {k: v.to(self.device) for k, v in inputs.items()}
+            outputs = self.model(**inputs, output_hidden_states=True)
+
+            if self.layer == -1:
+                features = outputs.last_hidden_state
+            else:
+                features = outputs.hidden_states[self.layer]
+
+            features = features.squeeze(0)
+
+        return features
+
+    def __call__(self, audio: torch.Tensor) -> torch.Tensor:
+        """Extract WavLM features."""
+        return self.extract(audio)
+
+
 def get_pretrained_extractor(
     feature_type: str = "wav2vec2",
     model_name: Optional[str] = None,
@@ -208,12 +269,12 @@ def get_pretrained_extractor(
 ) -> object:
     """
     Get pretrained feature extractor.
-    
+
     Args:
-        feature_type: "wav2vec2" or "xls_r"
+        feature_type: "wav2vec2", "xls_r", or "wavlm"
         model_name: Optional custom model name
         device: Device to load on
-    
+
     Returns:
         Feature extractor instance
     """
@@ -223,5 +284,9 @@ def get_pretrained_extractor(
     elif feature_type == "xls_r":
         name = model_name or "facebook/wav2vec2-xls-r-300m"
         return XLSRExtractor(model_name=name, device=device)
+    elif feature_type == "wavlm":
+        name = model_name or "microsoft/wavlm-base"
+        return WavLMExtractor(model_name=name, device=device)
     else:
         raise ValueError(f"Unknown pretrained feature type: {feature_type}")
+

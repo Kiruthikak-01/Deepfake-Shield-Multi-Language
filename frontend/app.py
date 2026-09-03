@@ -135,6 +135,11 @@ def main():
 
         st.markdown("---")
         st.header("🎯 Classification Settings")
+        language = st.selectbox(
+            "Speech Language Focus",
+            ["Tamil 🇮🇳", "English 🇬🇧/🇺🇸", "Multilingual 🌐"],
+            help="Select the target language context for model optimization.",
+        )
         threshold = st.slider(
             "Spoof Sensitivity Threshold",
             min_value=0.0,
@@ -154,7 +159,7 @@ def main():
     with col_left:
         st.subheader("📥 Input Audio Source")
 
-        tab_upload, tab_example = st.tabs(["📁 File Upload", "🎵 Synthetic Demo Audio"])
+        tab_upload, tab_mic, tab_example = st.tabs(["📁 File Upload", "🎙️ Live Microphone", "🎵 Synthetic Demo Audio"])
 
         audio_bytes = None
         audio_filename = "sample.wav"
@@ -168,6 +173,16 @@ def main():
             if uploaded_file is not None:
                 audio_bytes = uploaded_file.read()
                 audio_filename = uploaded_file.name
+
+        with tab_mic:
+            st.markdown("Record a short voice sample (1–5 seconds) to test in real-time:")
+            if hasattr(st, "audio_input"):
+                mic_audio = st.audio_input("Record audio sample")
+                if mic_audio is not None:
+                    audio_bytes = mic_audio.read()
+                    audio_filename = "live_mic_sample.wav"
+            else:
+                st.info("Live microphone input requires Streamlit version >= 1.40.0. Please use file upload.")
 
         with tab_example:
             sample_type = st.selectbox(
